@@ -72,6 +72,7 @@ for (let i = 1; i <= 24; i++) {
   const res = await fetch(url);
   if (res.ok && (await res.text()).includes(`v${version}`)) {
     console.log(`CDN verified: ${url}`);
+    await purgeMajorAlias();
     process.exit(0);
   }
   console.log(`CDN not ready (attempt ${i}/24), retrying in 15s...`);
@@ -84,3 +85,22 @@ throw new Error(
   `right, jsDelivr may simply still be resolving the new tag — re-check the URL\n` +
   `manually before assuming the release failed.`,
 );
+
+// Most parks load `@<major>` (README), which jsDelivr caches for days. Purging
+// it right after the release makes the new version reach them now, not next week.
+async function purgeMajorAlias() {
+  const major = version.split('.')[0];
+  const path = `gh/WakeSys/wakesys-booking-plugin@${major}/dist/plugin.js`;
+  const res = await fetch(`https://purge.jsdelivr.net/${path}`);
+  console.log(`Purged @${major} on jsDelivr: HTTP ${res.status}`);
+  for (let i = 1; i <= 8; i++) {
+    const served = await fetch(`https://cdn.jsdelivr.net/${path}`);
+    if (served.ok && (await served.text()).includes(`v${version}`)) {
+      console.log(`@${major} serves v${version}`);
+      return;
+    }
+    console.log(`@${major} not serving v${version} yet (attempt ${i}/8), retrying in 15s...`);
+    await new Promise((r) => setTimeout(r, 15000));
+  }
+  console.log(`@${major} still serves an older version; purge it by hand: https://purge.jsdelivr.net/${path}`);
+}

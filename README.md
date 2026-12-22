@@ -18,10 +18,16 @@ Drop-in booking panel for any website. One script tag, one container.
 
 ```html
 <div id="wakesys-app" data-wakesys-url="https://wakesys.app/your-park/booking"></div>
-<script src="https://cdn.jsdelivr.net/gh/WakeSys/wakesys-booking-plugin@v1.2.1/dist/plugin.js" async></script>
+<script src="https://cdn.jsdelivr.net/gh/WakeSys/wakesys-booking-plugin@1/dist/plugin.js" async></script>
 ```
 
-Pin an exact version. `@1` is available if you prefer automatic patch updates, but this widget sits in a payment flow — pinning is the safer default.
+`@1` always loads the newest 1.x release, so fixes and new features reach your site without you changing anything. A 2.0 with breaking changes never arrives this way: moving to it is your choice.
+
+If you need to control every update yourself, for example to roll back on your own or because each change on your site is reviewed, pin an exact version instead and bump it deliberately:
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/WakeSys/wakesys-booking-plugin@v1.2.1/dist/plugin.js" async></script>
+```
 
 ### npm (from GitHub)
 
@@ -221,7 +227,7 @@ Links to `wakesys.app` are decorated too, at the moment they are pressed: plain 
 A park that links out to its booking page instead of embedding the panel loads the same script and nothing else. With no `#wakesys-app` element on the page, no panel is created; the script only forwards attribution on wakesys links:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/WakeSys/wakesys-booking-plugin@v1.2.1/dist/plugin.js" async></script>
+<script src="https://cdn.jsdelivr.net/gh/WakeSys/wakesys-booking-plugin@1/dist/plugin.js" async></script>
 ```
 
 Put it on every page of the site (Webflow: Site settings → Custom code → Footer code), so a visitor who lands on one page and books from another still carries the click. **One script either way:** don't add a separate attribution snippet next to the plugin.
@@ -239,7 +245,7 @@ import { withAttribution } from 'wakesys-booking-plugin';
 window.open(withAttribution('https://wakesys.app/your-park/booking'), '_blank');
 ```
 
-**Parks on an older embed need to update the pinned version** in their script tag (or `npm install` tag) to get this. A pinned `@v1.1.0` keeps the old behaviour.
+Parks on `@1` get this automatically. A pinned version such as `@v1.1.0` (or an `npm install` tag) keeps the old behaviour until you update it.
 
 ## Security
 
